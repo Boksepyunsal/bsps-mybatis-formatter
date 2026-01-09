@@ -1,0 +1,52 @@
+{
+  "name": "mybatis-formatter",
+  "displayName": "MyBatis Formatter",
+  "description": "A VS Code formatter for MyBatis XML files.",
+  "version": "0.0.6",
+  "publisher": "gemini-dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gemini-dev/mybatis-formatter.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Formatters"
+  ],
+  "activationEvents": [
+    "onLanguage:xml"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "MyBatis Formatter",
+      "properties": {
+        "mybatis-formatter.indentation": {
+          "type": "string",
+          "default": "    ",
+          "description": "Indentation string to use. (e.g., '  ' or '\t')"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "18.x",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.1",
+    "@typescript-eslint/parser": "^6.19.1",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3",
+    "vsce": "^2.15.0"
+  },
+  "dependencies": {
+    "sql-formatter": "^15.3.0",
+    "xml-js": "^1.6.11"
+  }
+}
