@@ -85,13 +85,15 @@ class MyBatisFormatter {
 
                         if (typeof sql === 'string' && sql.trim()) {
                             try {
-                                const formattedSql = format(sql, {
+                                let formattedSql = format(sql, {
                                     language: this.detectLanguage(sql),
                                     keywordCase: 'upper',
                                     paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }] },
-                                    commaPosition: 'before',
                                 });
 
+                                // Manually move commas to the front of the line.
+                                formattedSql = formattedSql.replace(/,(\s*?\n)/g, '\n,');
+                                
                                 // Robust indentation:
                                 // 1. Trim the whole block to remove leading/trailing newlines from the formatter.
                                 // 2. Split by newline and add our own indentation to each line.
