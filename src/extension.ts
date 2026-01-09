@@ -91,8 +91,8 @@ class MyBatisFormatter {
                                     paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }] },
                                 });
 
-                                // Manually move commas to the front of the line.
-                                formattedSql = formattedSql.replace(/,(\s*?\n)/g, '\n,');
+                                // Manually move commas to the front of the line, preserving indentation, with a space after the comma.
+                                formattedSql = formattedSql.replace(/(,)\n(\s*)/g, '\n$2$1 ');
                                 
                                 // Robust indentation:
                                 // 1. Trim the whole block to remove leading/trailing newlines from the formatter.
