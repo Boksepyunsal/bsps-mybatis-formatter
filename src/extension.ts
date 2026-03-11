@@ -135,8 +135,11 @@ class MyBatisFormatter {
     }
 
     private formatSql(sql: string, sqlIndent: string, config: FormatterConfig): string {
-        let formatted = format(sql, {
-            language: this.detectLanguage(sql),
+        // Collapse internal blank/whitespace-only lines before formatting to prevent accumulation
+        const normalizedSql = sql.trim().replace(/\n[ \t]*\n/g, '\n');
+
+        let formatted = format(normalizedSql, {
+            language: this.detectLanguage(normalizedSql),
             keywordCase: config.keywordCase,
             paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }, { regex: `\\$\\{[^}]+\\}` }] },
         });
@@ -148,6 +151,9 @@ class MyBatisFormatter {
             // Move trailing commas to the front of the next line: "a,\n  b" → "a\n  , b"
             formatted = formatted.replace(/,\n(\s*)/g, '\n$1, ');
         }
+
+        // Collapse any blank lines introduced by sql-formatter to prevent per-format accumulation
+        formatted = formatted.replace(/\n[ \t]*\n/g, '\n');
 
         return formatted.trim().split('\n')
             .map((line: string) => sqlIndent + line)

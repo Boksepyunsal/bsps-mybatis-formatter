@@ -15,6 +15,16 @@ Open any `.xml` file and run **Format Document** (`Shift + Alt + F` on Windows/L
 
 > If VS Code asks which formatter to use, select **BSPS MyBatis Formatter**.
 
+To set BSPS MyBatis Formatter as the default formatter for XML files, add the following to your `settings.json`:
+
+```json
+{
+    "[xml]": {
+        "editor.defaultFormatter": "boksepyeonsal-dev.bsps-mybatis-formatter"
+    }
+}
+```
+
 ## Configuration
 
 All settings are available under **Settings > Extensions > BSPS MyBatis Formatter** or in `settings.json`.
