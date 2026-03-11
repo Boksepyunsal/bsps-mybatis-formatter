@@ -3,10 +3,10 @@
   "displayName": "MyBatis Formatter",
   "description": "A VS Code formatter for MyBatis XML files.",
   "version": "0.2.4",
-  "publisher": "gemini-dev",
+  "publisher": "iamjaeholee",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gemini-dev/mybatis-formatter.git"
+    "url": "https://github.com/iamjaeholee/vscode-mybatis-formatter.git"
   },
   "engines": {
     "vscode": "^1.85.0"
