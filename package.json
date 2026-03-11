@@ -2,9 +2,9 @@
   "name": "bsps-mybatis-formatter",
   "displayName": "BSPS MyBatis Formatter",
   "description": "A VS Code formatter for MyBatis XML files.",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "icon": "logo.png",
-  "publisher": "Boksepyunsal",
+  "publisher": "boksepyeonsal-dev",
   "repository": {
     "type": "git",
     "url": "https://github.com/Boksepyunsal/bsps-mybatis-formatter.git"
