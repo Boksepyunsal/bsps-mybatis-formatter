@@ -1,8 +1,8 @@
 {
   "name": "mybatis-formatter",
-  "displayName": "MyBatis Formatter",
+  "displayName": "BSPS MyBatis Formatter",
   "description": "A VS Code formatter for MyBatis XML files.",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "publisher": "iamjaeholee",
   "repository": {
     "type": "git",
@@ -20,7 +20,7 @@
   "main": "./out/extension.js",
   "contributes": {
     "configuration": {
-      "title": "MyBatis Formatter",
+      "title": "BSPS MyBatis Formatter",
       "properties": {
         "mybatis-formatter.indentation": {
           "type": "string",
@@ -29,7 +29,10 @@
         },
         "mybatis-formatter.commaPosition": {
           "type": "string",
-          "enum": ["after", "before"],
+          "enum": [
+            "after",
+            "before"
+          ],
           "enumDescriptions": [
             "Trailing comma: SELECT a,\\n  b,\\n  c",
             "Leading comma: SELECT a\\n  , b\\n  , c"
@@ -39,7 +42,11 @@
         },
         "mybatis-formatter.keywordCase": {
           "type": "string",
-          "enum": ["upper", "lower", "preserve"],
+          "enum": [
+            "upper",
+            "lower",
+            "preserve"
+          ],
           "enumDescriptions": [
             "Uppercase keywords: SELECT, FROM, WHERE",
             "Lowercase keywords: select, from, where",
