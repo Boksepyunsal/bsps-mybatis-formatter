@@ -1,4 +1,4 @@
-# MyBatis Formatter
+# BSPS BSPS MyBatis Formatter
 
 A VS Code extension that automatically formats MyBatis XML mapper files. It formats SQL inside MyBatis tags using proper indentation and configurable style options.
 
@@ -13,11 +13,11 @@ A VS Code extension that automatically formats MyBatis XML mapper files. It form
 
 Open any `.xml` file and run **Format Document** (`Shift + Alt + F` on Windows/Linux, `Shift + Option + F` on macOS).
 
-> If VS Code asks which formatter to use, select **MyBatis Formatter**.
+> If VS Code asks which formatter to use, select **BSPS MyBatis Formatter**.
 
 ## Configuration
 
-All settings are available under **Settings > Extensions > MyBatis Formatter** or in `settings.json`.
+All settings are available under **Settings > Extensions > BSPS MyBatis Formatter** or in `settings.json`.
 
 ### `mybatis-formatter.commaPosition`
 
