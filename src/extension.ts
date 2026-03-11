@@ -91,7 +91,11 @@ class MyBatisFormatter {
             const isSqlContentTag = this.SQL_CONTAINER_TAGS.includes(element.name || '');
 
             if (isSqlContentTag && element.elements) {
-                for (const child of element.elements) {
+                // Whether this element has any element-type children (mixed content)
+                const hasMixedContent = element.elements.some(c => c.type === 'element');
+
+                for (let i = 0; i < element.elements.length; i++) {
+                    const child = element.elements[i];
                     if (child.type === 'text' || child.type === 'cdata') {
                         const sql = (child.text || child.cdata) as string;
 
@@ -99,7 +103,17 @@ class MyBatisFormatter {
                             try {
                                 const sqlIndent = indent + config.indent;
                                 const formattedSql = this.formatSql(sql, sqlIndent, config);
-                                const content = '\n' + formattedSql + '\n' + indent;
+
+                                // Determine trailing newline strategy:
+                                // - Text followed by a sibling element: no trailing (xml-js handles
+                                //   the newline+indent before the next element itself).
+                                // - Last text in mixed content (element siblings exist earlier):
+                                //   no trailing (xml-js adds newline+indent before the closing tag).
+                                // - Last text in pure-text element: add trailing newline+indent so
+                                //   the closing tag lands on its own properly indented line.
+                                const hasFollowingElement = element.elements.slice(i + 1).some(s => s.type === 'element');
+                                const trailing = (hasFollowingElement || hasMixedContent) ? '' : '\n' + indent;
+                                const content = '\n' + formattedSql + trailing;
 
                                 if (child.type === 'text') {
                                     child.text = content;
@@ -126,6 +140,9 @@ class MyBatisFormatter {
             keywordCase: config.keywordCase,
             paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }, { regex: `\\$\\{[^}]+\\}` }] },
         });
+
+        // sql-formatter splits "INSERT INTO\n  table" — rejoin to keep table name on same line
+        formatted = formatted.replace(/\bINSERT INTO\n\s*/gi, 'INSERT INTO ');
 
         if (config.commaPosition === 'before') {
             // Move trailing commas to the front of the next line: "a,\n  b" → "a\n  , b"
