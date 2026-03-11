@@ -158,6 +158,10 @@ class MyBatisFormatter {
         if (sql.match(/\b(plsql|begin|declare|end)\b/i)) {
             return 'plsql';
         }
+        // PostgreSQL-specific syntax: :: casting, $1 params, RETURNING, etc.
+        if (sql.match(/::[a-zA-Z]|RETURNING\b|\$\d+/i)) {
+            return 'postgresql';
+        }
         return 'sql';
     }
 }
