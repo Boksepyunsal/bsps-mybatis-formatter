@@ -2,7 +2,7 @@
   "name": "mybatis-formatter",
   "displayName": "MyBatis Formatter",
   "description": "A VS Code formatter for MyBatis XML files.",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "publisher": "iamjaeholee",
   "repository": {
     "type": "git",
