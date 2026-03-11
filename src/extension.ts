@@ -143,25 +143,33 @@ class MyBatisFormatter {
     }
 
     private formatSql(sql: string, sqlIndent: string, config: FormatterConfig): string {
-        // Collapse internal blank/whitespace-only lines before formatting to prevent accumulation
-        const normalizedSql = sql.trim().replace(/\n[ \t]*\n/g, '\n');
+        // Strip each line's own indentation and collapse blank lines before formatting.
+        // This prevents previously-applied indent from doubling on each pass.
+        const normalizedSql = sql.trim().split('\n').map(l => l.trim()).filter(l => l).join('\n');
 
-        let formatted = format(normalizedSql, {
-            language: this.detectLanguage(normalizedSql),
-            keywordCase: config.keywordCase,
-            paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }, { regex: `\\$\\{[^}]+\\}` }] },
-        });
+        let formatted: string;
+        try {
+            formatted = format(normalizedSql, {
+                language: this.detectLanguage(normalizedSql),
+                keywordCase: config.keywordCase,
+                paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }, { regex: `\\$\\{[^}]+\\}` }] },
+            });
 
-        // sql-formatter splits "INSERT INTO\n  table" — rejoin to keep table name on same line
-        formatted = formatted.replace(/\bINSERT INTO\n\s*/gi, 'INSERT INTO ');
+            // sql-formatter splits "INSERT INTO\n  table" — rejoin to keep table name on same line
+            formatted = formatted.replace(/\bINSERT INTO\n\s*/gi, 'INSERT INTO ');
 
-        if (config.commaPosition === 'before') {
-            // Move trailing commas to the front of the next line: "a,\n  b" → "a\n  , b"
-            formatted = formatted.replace(/,\n(\s*)/g, '\n$1, ');
+            if (config.commaPosition === 'before') {
+                // Move trailing commas to the front of the next line: "a,\n  b" → "a\n  , b"
+                formatted = formatted.replace(/,\n(\s*)/g, '\n$1, ');
+            }
+
+            // Collapse any blank lines introduced by sql-formatter
+            formatted = formatted.replace(/\n[ \t]*\n/g, '\n');
+        } catch {
+            // sql-formatter cannot parse incomplete SQL fragments (e.g. standalone '(' or ')')
+            // Fall back to the already-normalized content without formatting
+            formatted = normalizedSql;
         }
-
-        // Collapse any blank lines introduced by sql-formatter to prevent per-format accumulation
-        formatted = formatted.replace(/\n[ \t]*\n/g, '\n');
 
         return formatted.trim().split('\n')
             .map((line: string) => sqlIndent + line)
