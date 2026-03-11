@@ -19,6 +19,12 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(disposable);
 }
 
+interface FormatterConfig {
+    indent: string;
+    commaPosition: 'after' | 'before';
+    keywordCase: 'upper' | 'lower' | 'preserve';
+}
+
 class MyBatisFormatter {
     // Tags that can contain SQL content directly
     private readonly SQL_CONTAINER_TAGS = ['select', 'insert', 'update', 'delete', 'sql',
@@ -44,19 +50,27 @@ class MyBatisFormatter {
         }
     }
 
-    private formatXml(xml: string): string {
+    private getConfig(): FormatterConfig {
         const config = vscode.workspace.getConfiguration('mybatis-formatter');
-        const indent = config.get<string>('indentation', '    ');
+        return {
+            indent: config.get<string>('indentation', '    '),
+            commaPosition: config.get<'after' | 'before'>('commaPosition', 'after'),
+            keywordCase: config.get<'upper' | 'lower' | 'preserve'>('keywordCase', 'upper'),
+        };
+    }
+
+    private formatXml(xml: string): string {
+        const config = this.getConfig();
 
         const jsObject = xmljs.xml2js(xml, { compact: false, cdataKey: 'cdata', textKey: 'text' });
 
         if (jsObject.elements) {
-            this.traverseAndFormat(jsObject.elements, '');
+            this.traverseAndFormat(jsObject.elements, '', config);
         }
 
         const options: xmljs.Options.JS2XML = {
             compact: false,
-            spaces: indent,
+            spaces: config.indent,
             cdataKey: 'cdata',
             textKey: 'text',
         };
@@ -64,9 +78,7 @@ class MyBatisFormatter {
         return xmljs.js2xml(jsObject, options);
     }
 
-    private traverseAndFormat(elements: xmljs.Element[], indent: string) {
-        const configuredIndent = vscode.workspace.getConfiguration('mybatis-formatter').get<string>('indentation', '    ');
-
+    private traverseAndFormat(elements: xmljs.Element[], indent: string, config: FormatterConfig) {
         if (!elements) {
             return;
         }
@@ -85,24 +97,9 @@ class MyBatisFormatter {
 
                         if (typeof sql === 'string' && sql.trim()) {
                             try {
-                                let formattedSql = format(sql, {
-                                    language: this.detectLanguage(sql),
-                                    keywordCase: 'upper',
-                                    paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }] },
-                                });
-
-                                // Manually move commas to the front of the line, preserving indentation, with a space after the comma.
-                                formattedSql = formattedSql.replace(/(,)\n(\s*)/g, '\n$2$1 ');
-                                
-                                // Robust indentation:
-                                // 1. Trim the whole block to remove leading/trailing newlines from the formatter.
-                                // 2. Split by newline and add our own indentation to each line.
-                                const sqlIndent = indent + configuredIndent;
-                                const indentedSql = formattedSql.trim().split('\n')
-                                    .map(line => sqlIndent + line)
-                                    .join('\n');
-                                
-                                const content = '\n' + indentedSql + '\n' + indent;
+                                const sqlIndent = indent + config.indent;
+                                const formattedSql = this.formatSql(sql, sqlIndent, config);
+                                const content = '\n' + formattedSql + '\n' + indent;
 
                                 if (child.type === 'text') {
                                     child.text = content;
@@ -116,11 +113,28 @@ class MyBatisFormatter {
                     }
                 }
             }
-            
+
             if (element.elements) {
-                this.traverseAndFormat(element.elements, indent + configuredIndent);
+                this.traverseAndFormat(element.elements, indent + config.indent, config);
             }
         }
+    }
+
+    private formatSql(sql: string, sqlIndent: string, config: FormatterConfig): string {
+        let formatted = format(sql, {
+            language: this.detectLanguage(sql),
+            keywordCase: config.keywordCase,
+            paramTypes: { custom: [{ regex: `#\\{[^}]+\\}` }, { regex: `\\$\\{[^}]+\\}` }] },
+        });
+
+        if (config.commaPosition === 'before') {
+            // Move trailing commas to the front of the next line: "a,\n  b" → "a\n  , b"
+            formatted = formatted.replace(/,\n(\s*)/g, '\n$1, ');
+        }
+
+        return formatted.trim().split('\n')
+            .map((line: string) => sqlIndent + line)
+            .join('\n');
     }
 
     private detectLanguage(sql: string): SqlLanguage {

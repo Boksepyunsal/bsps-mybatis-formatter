@@ -25,7 +25,28 @@
         "mybatis-formatter.indentation": {
           "type": "string",
           "default": "    ",
-          "description": "Indentation string to use. (e.g., '  ' or '\t')"
+          "description": "Indentation string to use. (e.g., '  ' or '\\t')"
+        },
+        "mybatis-formatter.commaPosition": {
+          "type": "string",
+          "enum": ["after", "before"],
+          "enumDescriptions": [
+            "Trailing comma: SELECT a,\\n  b,\\n  c",
+            "Leading comma: SELECT a\\n  , b\\n  , c"
+          ],
+          "default": "after",
+          "description": "Position of commas in SQL column/value lists."
+        },
+        "mybatis-formatter.keywordCase": {
+          "type": "string",
+          "enum": ["upper", "lower", "preserve"],
+          "enumDescriptions": [
+            "Uppercase keywords: SELECT, FROM, WHERE",
+            "Lowercase keywords: select, from, where",
+            "Preserve original casing"
+          ],
+          "default": "upper",
+          "description": "Case transformation for SQL keywords."
         }
       }
     }
