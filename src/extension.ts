@@ -99,6 +99,14 @@ class MyBatisFormatter {
                     if (child.type === 'text' || child.type === 'cdata') {
                         const sql = (child.text || child.cdata) as string;
 
+                        // Whitespace-only node in mixed content: clear it so xml-js doesn't
+                        // keep prepending its own indent on every format pass (causing accumulation)
+                        if (typeof sql === 'string' && !sql.trim() && hasMixedContent) {
+                            if (child.type === 'text') { child.text = ''; }
+                            else { child.cdata = ''; }
+                            continue;
+                        }
+
                         if (typeof sql === 'string' && sql.trim()) {
                             try {
                                 const sqlIndent = indent + config.indent;
